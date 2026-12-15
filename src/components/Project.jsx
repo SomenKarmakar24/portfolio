@@ -1,25 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import { FaGithub, FaExternalLinkAlt, FaFolderOpen, FaChevronDown, FaChevronUp, FaReact } from 'react-icons/fa';
-import { SiVite, SiJavascript, SiCss3, SiBootstrap, SiReactrouter, SiOpenai, SiTailwindcss, SiFirebase, SiAxios, SiTypescript, SiNextdotjs } from 'react-icons/si';
+import { SiVite, SiJavascript, SiCss3, SiBootstrap, SiReactrouter, SiOpenai, SiTailwindcss, SiFirebase, SiAxios, SiTypescript, SiNextdotjs, SiSupabase, SiVercel } from 'react-icons/si';
 import "../assets/css/Project.css";
 import portfolioThumbnail from '../assets/img/portfolio_thumbnail.png';
 import adMorphThumbnail from '../assets/img/AdMorph.jpg';
+import silentThumbnail from '../assets/img/silent_thumbnail.png';
 
 const projectData = [
     {
         id: 1,
-        title: "Developer Portfolio",
-        description: "A hacker-themed full-stack developer portfolio with Matrix rain background, terminal UI, dynamic sections and Web3Forms contact integration.",
-        github_url: "https://github.com/SomenKarmakar24/portfolio",
-        live_url: "https://somenkarmaka.me",
-        image: portfolioThumbnail,
+        title: "Silent Co-working Rooms",
+        description: "Silent Co-working Rooms is a virtual productivity platform that allows users to study or work together in shared online rooms. It features a synchronized Pomodoro timer, real-time participant updates, break-only chat, and customizable light and dark themes. Built using Next.js, TypeScript, Tailwind CSS, and Supabase, it helps users stay focused, motivated, and accountable in a distraction-free environment.",
+        github_url: "https://github.com/SomenKarmakar24/silent-coworking-rooms",
+        live_url: "https://silent.somenkarmaka.me/",
+        image: silentThumbnail,
         tech: [
-            { name: "React.js", icon: <FaReact style={{color: '#61DAFB'}} /> },
-            { name: "Vite", icon: <SiVite style={{color: '#646CFF'}} /> },
-            { name: "JavaScript", icon: <SiJavascript style={{color: '#F7DF1E'}} /> },
-            { name: "CSS3", icon: <SiCss3 style={{color: '#1572B6'}} /> },
-            { name: "Bootstrap", icon: <SiBootstrap style={{color: '#7952B3'}} /> },
-            { name: "React Router", icon: <SiReactrouter style={{color: '#CA4245'}} /> },
+            { name: "React", icon: <FaReact style={{color: '#61DAFB'}} /> },
+            { name: "Next.js", icon: <SiNextdotjs style={{color: '#ffffff'}} /> },
+            { name: "TypeScript", icon: <SiTypescript style={{color: '#3178C6'}} /> },
+            { name: "Tailwind CSS", icon: <SiTailwindcss style={{color: '#06B6D4'}} /> },
+            { name: "Supabase", icon: <SiSupabase style={{color: '#3FCF8E'}} /> },
+            { name: "Vercel", icon: <SiVercel style={{color: '#ffffff'}} /> },
         ]
     },
     {
@@ -36,6 +37,22 @@ const projectData = [
             { name: "Firebase", icon: <SiFirebase style={{color: '#FFCA28'}} /> },
             { name: "OpenAI API", icon: <SiOpenai style={{color: '#00A67E'}} /> },
             { name: "Axios", icon: <SiAxios style={{color: '#5A29E4'}} /> },
+        ]
+    },
+    {
+        id: 3,
+        title: "Developer Portfolio",
+        description: "A hacker-themed full-stack developer portfolio with Matrix rain background, terminal UI, dynamic sections and Web3Forms contact integration.",
+        github_url: "https://github.com/SomenKarmakar24/portfolio",
+        live_url: "https://somenkarmaka.me",
+        image: portfolioThumbnail,
+        tech: [
+            { name: "React.js", icon: <FaReact style={{color: '#61DAFB'}} /> },
+            { name: "Vite", icon: <SiVite style={{color: '#646CFF'}} /> },
+            { name: "JavaScript", icon: <SiJavascript style={{color: '#F7DF1E'}} /> },
+            { name: "CSS3", icon: <SiCss3 style={{color: '#1572B6'}} /> },
+            { name: "Bootstrap", icon: <SiBootstrap style={{color: '#7952B3'}} /> },
+            { name: "React Router", icon: <SiReactrouter style={{color: '#CA4245'}} /> },
         ]
     },
 ];
