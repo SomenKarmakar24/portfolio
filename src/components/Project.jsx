@@ -1,12 +1,30 @@
 import React, { useState, useEffect } from 'react';
-import { FaGithub, FaExternalLinkAlt, FaFolderOpen, FaChevronDown, FaChevronUp, FaReact } from 'react-icons/fa';
-import { SiVite, SiJavascript, SiCss3, SiBootstrap, SiReactrouter, SiOpenai, SiTailwindcss, SiFirebase, SiAxios, SiTypescript, SiNextdotjs, SiSupabase, SiVercel } from 'react-icons/si';
+import { FaGithub, FaExternalLinkAlt, FaFolderOpen, FaChevronDown, FaChevronUp, FaReact, FaGoogle } from 'react-icons/fa';
+import { SiVite, SiJavascript, SiCss3, SiBootstrap, SiReactrouter, SiOpenai, SiTailwindcss, SiFirebase, SiAxios, SiTypescript, SiNextdotjs, SiSupabase, SiVercel, SiHtml5, SiNodedotjs, SiPostgresql } from 'react-icons/si';
 import "../assets/css/Project.css";
 import portfolioThumbnail from '../assets/img/portfolio_thumbnail.png';
 import adMorphThumbnail from '../assets/img/AdMorph.jpg';
 import silentThumbnail from '../assets/img/silent_thumbnail.png';
+import studyGridThumbnail from '../assets/img/study_grid.png';
 
 const projectData = [
+    {
+        id: 0,
+        title: "StudyGrid – Smart Study Planner & Exam Preparation Tracker",
+        description: "StudyGrid is a full-stack web application designed to help students organize their studies, manage tasks, and track exam preparation through an interactive, spreadsheet-style dashboard. It supports GATE, JEE, NEET, and customizable study trackers.",
+        github_url: "https://github.com/SomenKarmakar24/study-grid",
+        live_url: "https://studygrid.somenkarmaka.me",
+        image: studyGridThumbnail,
+        tech: [
+            { name: "HTML5",          icon: <SiHtml5      style={{ color: '#E34F26' }} /> },
+            { name: "CSS3",           icon: <SiCss3       style={{ color: '#1572B6' }} /> },
+            { name: "JavaScript",     icon: <SiJavascript style={{ color: '#F7DF1E' }} /> },
+            { name: "Node.js",        icon: <SiNodedotjs  style={{ color: '#339933' }} /> },
+            { name: "Neon PostgreSQL",icon: <SiPostgresql style={{ color: '#336791' }} /> },
+            { name: "Google OAuth",   icon: <FaGoogle     style={{ color: '#4285F4' }} /> },
+            { name: "Vercel",         icon: <SiVercel     style={{ color: '#ffffff' }} /> },
+        ]
+    },
     {
         id: 1,
         title: "Silent Co-working Rooms",
