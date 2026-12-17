@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FaGithub, FaLinkedin, FaTwitter, FaCircle, FaEye } from 'react-icons/fa';
+import { FaGithub, FaLinkedin, FaTwitter, FaCircle, FaEye, FaInstagram } from 'react-icons/fa';
 import "../assets/css/Footer.css";
 
 const Footer = () => {
@@ -61,6 +61,9 @@ const Footer = () => {
                         </a>
                         <a href="https://www.linkedin.com/in/somen-karmakar-74453724a/" target="_blank" rel="noreferrer" className="f-social-link">
                             <FaLinkedin /> <span className="f-tooltip">LINKEDIN</span>
+                        </a>
+                        <a href="https://www.instagram.com/somen_2432/" target="_blank" rel="noreferrer" className="f-social-link">
+                            <FaInstagram /> <span className="f-tooltip">INSTAGRAM</span>
                         </a>
                     </div>
 
