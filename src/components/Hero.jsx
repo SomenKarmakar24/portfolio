@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FaTerminal, FaSatellite, FaSkullCrossbones, FaGithub, FaLinkedin } from 'react-icons/fa';
+import { FaTerminal, FaSatellite, FaSkullCrossbones, FaGithub, FaLinkedin, FaInstagram } from 'react-icons/fa';
 import "../assets/css/Hero.css";
 import ProfileImg from "../assets/img/Somen1.jpg"; 
 import Typing_Animation from '../utils/Typing_Animation';
@@ -78,6 +78,7 @@ const Hero = () => {
                         <div className="h-social-icons">
                             <a href="https://github.com/SomenKarmakar24" target="_blank" rel="noreferrer" className="h-social-btn"><FaGithub /></a>
                             <a href="https://www.linkedin.com/in/somen-karmakar-74453724a/" target="_blank" rel="noreferrer" className="h-social-btn"><FaLinkedin /></a>
+                            <a href="https://www.instagram.com/somen_2432/" target="_blank" rel="noreferrer" className="h-social-btn"><FaInstagram /></a>
                         </div>
                     </div>
 

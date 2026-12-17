@@ -1,5 +1,5 @@
 import React from 'react';
-import { FaDownload, FaBriefcase, FaGithub, FaLinkedin, FaUser } from 'react-icons/fa';
+import { FaDownload, FaBriefcase, FaGithub, FaLinkedin, FaInstagram, FaUser } from 'react-icons/fa';
 import {Scroll_To_Section} from "../utils/Scroll_To_Section"
 import '../assets/css/About.css';
 
@@ -48,6 +48,9 @@ const About = () => {
                         </a>
                         <a href="https://www.linkedin.com/in/somen-karmakar-74453724a/" target="_blank" aria-label="LinkedIn" className='f-social-link'>
                             <FaLinkedin /><span className="f-tooltip">LinkedIn</span>
+                        </a>
+                        <a href="https://www.instagram.com/somen_2432/" target="_blank" aria-label="Instagram" className='f-social-link'>
+                            <FaInstagram /><span className="f-tooltip">Instagram</span>
                         </a>
                     </div>
                 </div>
