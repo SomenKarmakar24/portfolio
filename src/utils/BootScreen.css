@@ -1,114 +1,61 @@
+﻿body:has(.boot-screen) {
+    overflow: hidden;
+}
+
 .boot-screen {
     position: fixed;
     inset: 0;
-    background: #000;
     z-index: 9999;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-family: 'Courier New', Courier, monospace;
-    transition: opacity 0.7s ease;
+    background: black;
+    font: 600 clamp(11px, 1.1vw, 15px) var(--font);
+    color: var(--matrix-neon);
 }
 
-.boot-fadeout {
-    opacity: 0;
-    pointer-events: none;
-}
-
-.boot-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-}
-
-/* Main Name */
-.boot-name {
-    font-size: clamp(1.8rem, 8vw, 5.5rem);
-    font-weight: 900;
-    letter-spacing: clamp(2px, 2vw, 10px);
-    color: #00ff41;
-    text-shadow: 0 0 10px #00ff41;
-    animation: boot-glitch 0.15s infinite;
-    white-space: nowrap;
-    text-align: center;
-    padding: 0 10px;
-}
-
-.boot-name-done {
-    animation: boot-glitch-slow 3s infinite;
-    text-shadow: 0 0 20px #00ff41, 0 0 40px #00ff41;
-}
-
-/* Subtitle */
-.boot-subtitle {
-    font-size: clamp(0.7rem, 2vw, 1rem);
-    letter-spacing: 6px;
-    color: rgba(255, 255, 255, 0.6);
-    animation: boot-fade-in 0.3s ease forwards, boot-sub-glitch 2s infinite;
-}
-
-/* Divider */
-.boot-divider {
-    display: flex;
-    align-items: center;
-    gap: 15px;
+.boot-screen canvas {
+    display: block;
     width: 100%;
-    animation: boot-fade-in 0.3s ease forwards;
+    height: 100%;
+    background: radial-gradient(ellipse, #021508, #000 65%);
 }
 
-.boot-divider-line {
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(to right, transparent, #00ff41);
-    animation: boot-expand 0.5s ease forwards;
+.boot-command {
+    position: absolute;
+    bottom: 12%;
+    width: 100%;
+    text-align: center;
+    letter-spacing: .24em;
+    text-shadow: 0 0 12px #00ff4166;
 }
 
-.boot-divider-line:last-child {
-    background: linear-gradient(to left, transparent, #00ff41);
+.boot-command::after {
+    content: "";
+    display: inline-block;
+    background: currentColor;
+    width: .6em;
+    height: 1em;
+    vertical-align: middle;
+    margin-left: .4em;
+    animation: boot-cursor .55s steps(2) infinite;
 }
 
-.boot-divider-text {
-    font-size: 0.7rem;
-    color: #00ff41;
-    letter-spacing: 3px;
-    animation: boot-blink 0.8s infinite;
+.boot-screen button {
+    position: absolute;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    right: 1.5%;
+    background: none;
+    border: none;
+    color: #6ab780;
+    font: inherit;
+    font-size: 11px;
+    letter-spacing: .12em;
+    padding: 16px;
+    cursor: pointer;
 }
 
-/* Animations */
-@keyframes boot-glitch {
-    0%   { transform: translate(0); filter: none; }
-    20%  { transform: translate(-2px, 1px); filter: hue-rotate(90deg) brightness(1.5); }
-    40%  { transform: translate(2px, -1px); color: #ff003c; text-shadow: 0 0 10px #ff003c; }
-    60%  { transform: translate(-1px, 2px); filter: hue-rotate(180deg); }
-    80%  { transform: translate(1px, -1px); color: #00f3ff; text-shadow: 0 0 10px #00f3ff; }
-    100% { transform: translate(0); filter: none; color: #00ff41; }
+.boot-screen button:is(:hover, :focus-visible) {
+    color: var(--matrix-neon);
 }
 
-@keyframes boot-glitch-slow {
-    0%, 88%, 100% { transform: translate(0); color: #00ff41; text-shadow: 0 0 20px #00ff41, 0 0 40px #00ff41; }
-    89% { transform: translate(-3px, 1px); color: #ff003c; text-shadow: 0 0 20px #ff003c; }
-    90% { transform: translate(3px, -1px); color: #00f3ff; text-shadow: 0 0 20px #00f3ff; }
-    91% { transform: translate(0); color: #00ff41; }
-}
-
-@keyframes boot-sub-glitch {
-    0%, 90%, 100% { opacity: 0.6; transform: translate(0); letter-spacing: 6px; }
-    91% { opacity: 0.3; transform: translate(2px, 0); letter-spacing: 8px; }
-    92% { opacity: 0.8; transform: translate(-2px, 0); letter-spacing: 4px; }
-    93% { opacity: 0.6; transform: translate(0); letter-spacing: 6px; }
-}
-
-@keyframes boot-fade-in {
-    from { opacity: 0; transform: translateY(10px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes boot-expand {
-    from { transform: scaleX(0); }
-    to   { transform: scaleX(1); }
-}
-
-@keyframes boot-blink {
+@keyframes boot-cursor {
     50% { opacity: 0; }
 }

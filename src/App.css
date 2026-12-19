@@ -37,3 +37,13 @@ html {
     margin: 2.5rem 0 2rem 0;
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .Home-container :is(.p-title, .mx-heading h2, .c-title, .s-title, .p-git-section .p-id) {
+    animation: section-glitch 6s infinite;
+  }
+}
+@keyframes section-glitch {
+    0%, 88%, 93%, 100% { transform: none; }
+    89%, 91% { transform: translateX(-4px); filter: drop-shadow(6px 0 #00ffff); }
+    90%, 92% { transform: translateX(3px); filter: drop-shadow(-5px 0 #ff0080); }
+}
