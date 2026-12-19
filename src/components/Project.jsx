@@ -35,7 +35,7 @@ const projectData = [
         title: "Silent Co-working Rooms",
         type: "Productivity",
         accent: "#c6a4ff",
-        alt: "Silent's purple study room with a shared Pomodoro timer",
+        alt: "Silent homepage with the headline “Focus better, together.” above blue and pink waves",
         description: "Join a virtual room and focus together with a shared Pomodoro timer. See who's working in real time and chat during breaks.",
         github_url: "https://github.com/SomenKarmakar24/silent-coworking-rooms",
         live_url: "https://silent.somenkarmaka.me/",
@@ -92,11 +92,13 @@ const projectData = [
 function ProjectLinks({ project }) {
     return (
         <div className="project-links">
-            {project.live_url && (
+            {project.live_url ? (
                 <a href={project.live_url} target="_blank" rel="noreferrer"
                     aria-label={`Live site for ${project.title}`}>
                     Live site <FiArrowUpRight aria-hidden="true" />
                 </a>
+            ) : (
+                <button type="button" disabled>Not live yet</button>
             )}
             <a href={project.github_url} target="_blank" rel="noreferrer"
                 aria-label={`GitHub repository for ${project.title}`}>

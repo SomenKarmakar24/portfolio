@@ -1,10 +1,10 @@
 ﻿import skull from './skull.txt?raw';
 import handSource from '../assets/img/boot-hands.jpg?inline';
+import glitchSource from '../assets/img/boot-glitch.webp';
 
 const APPROACH = 1.85;
-const CONTACT = 4;
-const GLITCH = CONTACT + 0.26;
-const ASSEMBLE = GLITCH + 0.46;
+const CONTACT = APPROACH + 1.95;
+const ASSEMBLE = CONTACT + 0.98;
 const END = ASSEMBLE + 1.95;
 const OVERLAP = 0.2 / (END - ASSEMBLE);
 const green = '#00ff41';
@@ -123,7 +123,7 @@ function drawTerminal(ctx, width, time) {
     ctx.restore();
 }
 
-function drawConnection(ctx, hands, time, width, height) {
+function drawConnection(ctx, hands, time, width, height, drawGlitch) {
     const frame = Math.min(width * 0.56, height * 0.60, Math.max(300, width * 0.34));
     const scale = Math.min(width / 680, height / 336);
     const t = progress(time, APPROACH, CONTACT);
@@ -145,35 +145,147 @@ function drawConnection(ctx, hands, time, width, height) {
     ctx.restore();
     drawTerminal(ctx, frame, time);
 
-    if (time < CONTACT) return;
-    const pulse = progress(time, CONTACT, GLITCH + 0.14);
-    const radius = frame * (0.12 + pulse * 0.62);
-    const spark = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
-    spark.addColorStop(0, '#beffca');
-    spark.addColorStop(0.12, green);
-    spark.addColorStop(0.42, '#00ff4144');
-    spark.addColorStop(1, '#00ff4100');
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 1 - pulse;
-    ctx.fillStyle = spark;
-    ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
-    ctx.fillStyle = '#aaffbe';
-    ctx.fillRect(-radius * 2, -1, radius * 4, 2);
-    ctx.restore();
+    if (time >= CONTACT) drawGlitch(ctx, time, frame);
 }
 
-function tear(ctx, time) {
-    const { width, height } = ctx.canvas;
-    const phase = Math.floor((time - GLITCH) * 28);
-    for (let i = 0; i < 18; i++) {
-        const y = Math.floor((i + 0.5 + Math.sin(i * 33 + phase) * 0.5) * height / 18);
-        const h = Math.ceil(height * (0.005 + (i % 6) * 0.006));
-        const shift = Math.sin(i * 4 + phase) * width * 0.14;
-        ctx.drawImage(ctx.canvas, 0, y, width, h, shift, y, width, h);
-        ctx.fillStyle = i % 4 ? '#001a07aa' : '#00ff4166';
-        ctx.fillRect(shift, y, width, h * 0.36);
+// Draw the four arms from the shared fingertip anchor, then release them as code.
+function createSymbolGlitch() {
+    const red = '#ff1824';
+    // 4 × 4 sheet of red and cyan interference sampled from the reference clip.
+    const texture = new Image();
+    texture.src = glitchSource;
+    // One entry per frame at 30 fps. A -1 leaves the drawing undistorted.
+    const bursts = [
+        -1, -1, -1, 0, 1, 2, -1, -1, -1, -1,
+        3, 4, 5, 6, 7, 8, -1, -1, -1, -1,
+        9, 10, 11, 12, 13, 14, 15, 2, 4, 5,
+    ];
+    const mark = surface(400, 400);
+    mark.translate(200, 200);
+    mark.lineCap = 'square';
+    mark.shadowColor = red;
+    const glow = mark.createRadialGradient(0, 0, 0, 0, 0, 48);
+    glow.addColorStop(0, '#ffffff');
+    glow.addColorStop(0.28, '#ff6767');
+    glow.addColorStop(1, '#ff182400');
+
+    function trace(length, pulse) {
+        const x = Math.max(0, length - 140);
+        const y = -Math.min(length, 140);
+        mark.clearRect(-200, -200, 400, 400);
+        mark.save();
+        mark.beginPath();
+        for (let arm = 0; arm < 4; arm++) {
+            mark.moveTo(0, 0);
+            mark.lineTo(0, y);
+            if (x > 0) mark.lineTo(x, y);
+            mark.rotate(Math.PI / 2);
+        }
+        // The dark rim separates the red strokes from the halftone hands.
+        mark.strokeStyle = '#210003';
+        mark.lineWidth = 54;
+        mark.stroke();
+        mark.shadowBlur = 16 + 12 * pulse;
+        mark.strokeStyle = red;
+        mark.lineWidth = 34;
+        mark.stroke();
+        mark.shadowBlur = 0;
+        mark.strokeStyle = '#ff7970';
+        mark.lineWidth = 10 + 10 * pulse;
+        mark.stroke();
+
+        mark.globalAlpha = 1 - smooth(progress(length, 250, 280));
+        mark.fillStyle = glow;
+        for (let arm = 0; arm < 4; arm++) {
+            mark.save();
+            mark.translate(x, y);
+            mark.fillRect(-62, -62, 124, 124);
+            mark.restore();
+            mark.rotate(Math.PI / 2);
+        }
+        mark.restore();
     }
+
+    function distort(ctx, phase, release) {
+        const tile = bursts[phase] ?? -1;
+        if (tile < 0 && !release) {
+            ctx.globalAlpha = 1;
+            ctx.drawImage(mark.canvas, -200, -200);
+            return;
+        }
+
+        const textured = tile >= 0 && texture.complete && texture.naturalWidth > 0;
+        const sx = (tile % 4) * 320;
+        const sy = Math.floor(tile / 4) * 224;
+        if (textured) {
+            // Confine the dense static to the strokes, leaving the hands visible.
+            mark.save();
+            mark.globalCompositeOperation = 'source-atop';
+            mark.globalAlpha = 0.28;
+            mark.drawImage(texture, sx, sy, 320, 224, -200, -200, 400, 400);
+            mark.restore();
+        }
+
+        // Offset groups of scan lines, stretching occasional strips past the edges.
+        for (let y = 0; y < 400; y += 8) {
+            const noise = Math.sin(Math.floor(y / 32) * 7.31 + phase * 2.43);
+            const tear = Math.abs(noise) > 0.86 - release * 0.6;
+            const shift = tear ? noise * (34 + 164 * release) : 0;
+            ctx.globalAlpha = 1 - release;
+            ctx.drawImage(mark.canvas, 0, y, 400, 8, shift - 200, y - 200, 400, 8);
+            if (textured && tear) {
+                const stretch = 500 + 210 * Math.sin(y * 0.4 + phase);
+                ctx.globalAlpha = 0.68 * (1 - release);
+                ctx.drawImage(texture, sx, sy + Math.floor(y / 8) * 4, 320, 4,
+                    shift - stretch / 2, y - 200, stretch, 8);
+            }
+        }
+    }
+
+    return (ctx, time, frame) => {
+        const t = progress(time, CONTACT, ASSEMBLE);
+        const length = 280 * (1 - (1 - progress(t, 0, 0.46)) ** 1.5);
+        const pulse = 1 - smooth(progress(Math.abs(t - 0.46), 0, 0.2));
+        const release = smooth(progress(t, 0.66, 1));
+        const phase = Math.floor((time - CONTACT) * 30);
+        trace(length, pulse);
+
+        ctx.save();
+        ctx.scale(frame / 900, frame / 900);
+        const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 310);
+        halo.addColorStop(0, '#260003d9');
+        halo.addColorStop(0.46, '#1a0002ac');
+        halo.addColorStop(1, '#1a000200');
+        ctx.globalAlpha = smooth(progress(t, 0, 0.15));
+        ctx.fillStyle = halo;
+        ctx.fillRect(-310, -310, 620, 620);
+
+        // A pinpoint flash travels along the axis between the two hands.
+        const flash = 1 - smooth(progress(t, 0, 0.22));
+        ctx.globalAlpha = flash;
+        ctx.fillStyle = '#caffdc';
+        ctx.fillRect(-340, -2, 680, 4);
+
+        distort(ctx, phase, release);
+        if (release > 0) {
+            ctx.font = 'bold 30px monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let i = 0; i < 48; i++) {
+                const distance = (i % 12 + 0.5) * 280 / 12;
+                const angle = Math.floor(i / 12) * Math.PI / 2;
+                const x = Math.max(0, distance - 140);
+                const y = -Math.min(140, distance);
+                const drift = release * (120 + (i % 7) * 35);
+                ctx.globalAlpha = Math.min(1, release * 3);
+                ctx.fillStyle = i % 3 ? green : '#deffea';
+                ctx.fillText(alphabet[(i + phase) % alphabet.length],
+                    x * Math.cos(angle) - y * Math.sin(angle) + drift * Math.sin(i * 8),
+                    x * Math.sin(angle) + y * Math.cos(angle) + drift * Math.cos(i * 8));
+            }
+        }
+        ctx.restore();
+    };
 }
 
 // Short lines stay readable as the streams resolve, even on a phone.
@@ -314,6 +426,7 @@ export function startBoot(canvas, status, finish) {
     image.onload = () => { hands = makeHands(image); };
     image.src = handSource;
     const drawSkull = createSkull();
+    const drawGlitch = createSymbolGlitch();
     const screen = canvas.parentElement;
     const start = performance.now();
     let frame;
@@ -337,11 +450,12 @@ export function startBoot(canvas, status, finish) {
             ctx.save();
             ctx.setTransform(ratio, 0, 0, ratio, canvas.width / 2, canvas.height * 0.47);
             if (time < 2.4) drawSkull(ctx, time, Math.min(height * 0.68, width * 1.18));
-            if (time > APPROACH - 0.16 && hands) drawConnection(ctx, hands, time, width, height);
+            if (time > APPROACH - 0.16 && hands) {
+                drawConnection(ctx, hands, time, width, height, drawGlitch);
+            }
             ctx.restore();
             const label = time < APPROACH ? 'INITIALIZING' : time < CONTACT ? 'CONNECTING' : 'CONNECTED';
             if (status.textContent !== label) status.textContent = label;
-            if (time >= GLITCH) tear(ctx, time);
         }
         const assemblyTime = (time - ASSEMBLE) / (END - ASSEMBLE);
         if (assemblyTime >= -OVERLAP) {
