@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { FaGithub, FaExternalLinkAlt, FaFolderOpen, FaChevronDown, FaChevronUp, FaReact, FaGoogle } from 'react-icons/fa';
+import { useRef, useState } from 'react';
+import { FaGithub, FaFolderOpen, FaReact, FaGoogle } from 'react-icons/fa';
+import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiDatabase, FiGrid, FiList, FiMaximize2, FiX } from 'react-icons/fi';
 import { SiVite, SiJavascript, SiCss3, SiBootstrap, SiReactrouter, SiOpenai, SiTailwindcss, SiFirebase, SiAxios, SiTypescript, SiNextdotjs, SiSupabase, SiVercel, SiHtml5, SiNodedotjs, SiPostgresql } from 'react-icons/si';
 import "../assets/css/Project.css";
 import portfolioThumbnail from '../assets/img/portfolio_thumbnail.png';
@@ -10,156 +11,200 @@ import studyGridThumbnail from '../assets/img/study_grid.png';
 const projectData = [
     {
         id: 0,
-        title: "StudyGrid – Smart Study Planner & Exam Preparation Tracker",
-        description: "StudyGrid is a full-stack web application designed to help students organize their studies, manage tasks, and track exam preparation through an interactive, spreadsheet-style dashboard. It supports GATE, JEE, NEET, and customizable study trackers.",
+        title: "StudyGrid",
+        type: "Study planner",
+        accent: "#ffda54",
+        alt: "StudyGrid's illustrated desktop with GATE, JEE, NEET and custom study trackers",
+        description: "Plan study sessions, manage tasks and track exam prep in a spreadsheet-style dashboard. Start with GATE, JEE or NEET, or build a custom tracker.",
         github_url: "https://github.com/SomenKarmakar24/study-grid",
         live_url: "https://studygrid.somenkarmaka.me",
         image: studyGridThumbnail,
         tech: [
-            { name: "HTML5",          icon: <SiHtml5      style={{ color: '#E34F26' }} /> },
-            { name: "CSS3",           icon: <SiCss3       style={{ color: '#1572B6' }} /> },
-            { name: "JavaScript",     icon: <SiJavascript style={{ color: '#F7DF1E' }} /> },
-            { name: "Node.js",        icon: <SiNodedotjs  style={{ color: '#339933' }} /> },
-            { name: "Neon PostgreSQL",icon: <SiPostgresql style={{ color: '#336791' }} /> },
-            { name: "Google OAuth",   icon: <FaGoogle     style={{ color: '#4285F4' }} /> },
-            { name: "Vercel",         icon: <SiVercel     style={{ color: '#ffffff' }} /> },
+            { name: "HTML5", icon: <SiHtml5 />, color: '#E34F26' },
+            { name: "CSS3", icon: <SiCss3 />, color: '#4da8ee' },
+            { name: "JavaScript", icon: <SiJavascript />, color: '#F7DF1E' },
+            { name: "Node.js", icon: <SiNodedotjs />, color: '#339933' },
+            { name: "Neon", icon: <FiDatabase />, color: '#00E599' },
+            { name: "PostgreSQL", icon: <SiPostgresql />, color: '#74a9d6' },
+            { name: "Google OAuth", icon: <FaGoogle />, color: '#4285F4' },
+            { name: "Vercel", icon: <SiVercel />, color: '#ffffff' },
         ]
     },
     {
         id: 1,
         title: "Silent Co-working Rooms",
-        description: "Silent Co-working Rooms is a virtual productivity platform that allows users to study or work together in shared online rooms. It features a synchronized Pomodoro timer, real-time participant updates, break-only chat, and customizable light and dark themes. Built using Next.js, TypeScript, Tailwind CSS, and Supabase, it helps users stay focused, motivated, and accountable in a distraction-free environment.",
+        type: "Productivity",
+        accent: "#c6a4ff",
+        alt: "Silent's purple study room with a shared Pomodoro timer",
+        description: "Join a virtual room and focus together with a shared Pomodoro timer. See who's working in real time and chat during breaks.",
         github_url: "https://github.com/SomenKarmakar24/silent-coworking-rooms",
         live_url: "https://silent.somenkarmaka.me/",
         image: silentThumbnail,
         tech: [
-            { name: "React", icon: <FaReact style={{color: '#61DAFB'}} /> },
-            { name: "Next.js", icon: <SiNextdotjs style={{color: '#ffffff'}} /> },
-            { name: "TypeScript", icon: <SiTypescript style={{color: '#3178C6'}} /> },
-            { name: "Tailwind CSS", icon: <SiTailwindcss style={{color: '#06B6D4'}} /> },
-            { name: "Supabase", icon: <SiSupabase style={{color: '#3FCF8E'}} /> },
-            { name: "Vercel", icon: <SiVercel style={{color: '#ffffff'}} /> },
+            { name: "React", icon: <FaReact />, color: '#61DAFB' },
+            { name: "Next.js", icon: <SiNextdotjs />, color: '#ffffff' },
+            { name: "TypeScript", icon: <SiTypescript />, color: '#3178C6' },
+            { name: "Tailwind CSS", icon: <SiTailwindcss />, color: '#06B6D4' },
+            { name: "Supabase", icon: <SiSupabase />, color: '#3FCF8E' },
+            { name: "Vercel", icon: <SiVercel />, color: '#ffffff' },
         ]
     },
     {
         id: 2,
-        title: "AdMorph - AI Ad Generator",
-        description: "AI-driven system that auto-generates creative product advertisements from user inputs like product details and target audience, using ML and NLP to deliver engaging, customizable ad content.",
+        title: "AdMorph",
+        type: "AI ad generator",
+        accent: "#ff9f67",
+        alt: "AdMorph's ad generator landing page with an orange call to action",
+        description: "Turn product details and a target audience into customizable ad copy using the OpenAI API.",
         github_url: "https://github.com/SomenKarmakar24/AdMorph",
         live_url: null,
         image: adMorphThumbnail,
         tech: [
-            { name: "Next.js 13+", icon: <SiNextdotjs style={{color: '#ffffff'}} /> },
-            { name: "React + TypeScript", icon: <SiTypescript style={{color: '#3178C6'}} /> },
-            { name: "Tailwind CSS", icon: <SiTailwindcss style={{color: '#06B6D4'}} /> },
-            { name: "Firebase", icon: <SiFirebase style={{color: '#FFCA28'}} /> },
-            { name: "OpenAI API", icon: <SiOpenai style={{color: '#00A67E'}} /> },
-            { name: "Axios", icon: <SiAxios style={{color: '#5A29E4'}} /> },
+            { name: "Next.js 13+", icon: <SiNextdotjs />, color: '#ffffff' },
+            { name: "React + TypeScript", icon: <SiTypescript />, color: '#3178C6' },
+            { name: "Tailwind CSS", icon: <SiTailwindcss />, color: '#06B6D4' },
+            { name: "Firebase", icon: <SiFirebase />, color: '#FFCA28' },
+            { name: "OpenAI API", icon: <SiOpenai />, color: '#00A67E' },
+            { name: "Axios", icon: <SiAxios />, color: '#a68aff' },
         ]
     },
     {
         id: 3,
         title: "Developer Portfolio",
-        description: "A hacker-themed full-stack developer portfolio with Matrix rain background, terminal UI, dynamic sections and Web3Forms contact integration.",
+        type: "Personal website",
+        accent: "var(--matrix-neon)",
+        alt: "Portfolio homepage with green terminal text and a black-and-white portrait",
+        description: "Explore my projects, skills and GitHub activity in a terminal-inspired interface with Matrix rain and a code-based loading animation.",
         github_url: "https://github.com/SomenKarmakar24/portfolio",
         live_url: "https://somenkarmaka.me",
         image: portfolioThumbnail,
         tech: [
-            { name: "React.js", icon: <FaReact style={{color: '#61DAFB'}} /> },
-            { name: "Vite", icon: <SiVite style={{color: '#646CFF'}} /> },
-            { name: "JavaScript", icon: <SiJavascript style={{color: '#F7DF1E'}} /> },
-            { name: "CSS3", icon: <SiCss3 style={{color: '#1572B6'}} /> },
-            { name: "Bootstrap", icon: <SiBootstrap style={{color: '#7952B3'}} /> },
-            { name: "React Router", icon: <SiReactrouter style={{color: '#CA4245'}} /> },
+            { name: "React.js", icon: <FaReact />, color: '#61DAFB' },
+            { name: "Vite", icon: <SiVite />, color: '#646CFF' },
+            { name: "JavaScript", icon: <SiJavascript />, color: '#F7DF1E' },
+            { name: "CSS3", icon: <SiCss3 />, color: '#4da8ee' },
+            { name: "Bootstrap", icon: <SiBootstrap />, color: '#b48aff' },
+            { name: "React Router", icon: <SiReactrouter />, color: '#CA4245' },
         ]
     },
 ];
 
-const Project = () => {
-    const [activeCard, setActiveCard] = useState(null);
-    const [showAll, setShowAll] = useState(false);
-    const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+function ProjectLinks({ project }) {
+    return (
+        <div className="project-links">
+            {project.live_url && (
+                <a href={project.live_url} target="_blank" rel="noreferrer"
+                    aria-label={`Live site for ${project.title}`}>
+                    Live site <FiArrowUpRight aria-hidden="true" />
+                </a>
+            )}
+            <a href={project.github_url} target="_blank" rel="noreferrer"
+                aria-label={`GitHub repository for ${project.title}`}>
+                <FaGithub aria-hidden="true" /> GitHub
+            </a>
+        </div>
+    );
+}
 
-    useEffect(() => {
-        const handleResize = () => setIsMobile(window.innerWidth <= 768);
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
+const number = value => String(value).padStart(2, '0');
 
-    const defaultLimit = isMobile ? 3 : 6;
-    const visibleProjects = showAll ? projectData : projectData.slice(0, defaultLimit);
+export default function Project() {
+    const [layout, setLayout] = useState('grid');
+    const [preview, setPreview] = useState(null);
+    const dialog = useRef(null);
+    const current = projectData[preview];
+
+    function step(direction) {
+        setPreview(index => (index + direction + projectData.length) % projectData.length);
+    }
 
     return (
-        <section className="p-project-section" id="PROJECTS">
-            <div className="p-container">
-                <div className="a-dossier-header">
-                    <div className="p-title">
-                        <FaFolderOpen className="a-icon-neon" />
-                        <h2 className='m-0'>
-                            <strong>PROJECTS:</strong>
-                            <span className="p-count-badge">[{projectData.length}]</span>
-                        </h2>
-                    </div>
+        <section className="projects" id="PROJECTS" aria-labelledby="projects-title">
+            <header className="projects-heading">
+                <h2 className="p-title" id="projects-title">
+                    <FaFolderOpen aria-hidden="true" /> PROJECTS
+                    <span>[{number(projectData.length)}]</span>
+                </h2>
+                <div className="projects-layout" role="group" aria-label="Project layout">
+                    <button type="button" aria-pressed={layout === 'grid'} aria-label="Grid view"
+                        onClick={() => setLayout('grid')}>
+                        <FiGrid aria-hidden="true" /><span>Grid</span>
+                    </button>
+                    <button type="button" aria-pressed={layout === 'list'} aria-label="List view"
+                        onClick={() => setLayout('list')}>
+                        <FiList aria-hidden="true" /><span>List</span>
+                    </button>
                 </div>
+            </header>
 
-                <div className="p-grid">
-                    {visibleProjects.map((project, index) => (
-                        <div
-                            key={project.id}
-                            className={`p-terminal-card ${activeCard === project.id ? 'is-active' : ''}`}
-                            onClick={() => setActiveCard(prev => prev === project.id ? null : project.id)}
-                        >
-                            <div className="p-terminal-header">
-                                <div className="p-dots">
-                                    <span className="p-dot red"></span>
-                                    <span className="p-dot yellow"></span>
-                                    <span className="p-dot green"></span>
-                                </div>
-                                <div className="p-id">NODE_0{index + 1}</div>
-                            </div>
-                            <div className="p-card-body p-card-horizontal">
-                                <div className="p-image-wrapper">
-                                    {project.image 
-                                        ? <img src={project.image} alt={project.title} loading="lazy" />
-                                        : <div className="p-no-image">NO_PREVIEW_AVAILABLE</div>
-                                    }
-                                    <div className="p-overlay">
-                                        <div className="p-links" onClick={(e) => e.stopPropagation()}>
-                                            <a href={project.github_url} target="_blank" rel="noreferrer" className="p-icon-btn"><FaGithub /></a>
-                                            <a href={project.live_url || '#'} target={project.live_url ? "_blank" : "_self"} rel="noreferrer" className={`p-icon-btn ${!project.live_url ? 'p-icon-btn-disabled' : ''}`} onClick={(e) => !project.live_url && e.preventDefault()}><FaExternalLinkAlt /></a>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="p-info">
-                                    <h3 className="p-project-name">{project.title}</h3>
-                                    <p className="p-project-desc">{project.description}</p>
-                                    <div className="p-tech-stack">
-                                        {project.tech.map((t, i) => (
-                                            <span key={i} className="p-tag">{t.icon} {t.name}</span>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-
-                {projectData.length === 0 && (
-                    <p style={{ color: '#00ff41', textAlign: 'center', padding: '40px', fontFamily: 'monospace' }}>
-                        &gt; PROJECTS LOADING... STAND BY_
-                    </p>
-                )}
-
-                {projectData.length > defaultLimit && (
-                    <div className="p-view-more-container">
-                        <button className="p-view-more-btn" onClick={() => setShowAll(!showAll)}>
-                            {showAll ? <>CLOSE CATALOG <FaChevronUp /></> : <>VIEW ALL PROJECTS ({projectData.length}) <FaChevronDown /></>}
+            <div className={`projects-${layout}`}>
+                {projectData.map((project, index) => (
+                    <article className="project" key={project.id} style={{ '--accent': project.accent }}>
+                        <button className="project-shot" type="button"
+                            aria-label={`Enlarge ${project.title} screenshot`} aria-haspopup="dialog"
+                            onClick={() => {
+                                setPreview(index);
+                                dialog.current.showModal();
+                            }}>
+                            <img src={project.image} alt={project.alt} loading="lazy" />
+                            <FiMaximize2 aria-hidden="true" />
                         </button>
-                    </div>
-                )}
+                        <div className="project-copy">
+                            <div className="project-type">
+                                <span>{number(index + 1)}</span> {project.type}
+                            </div>
+                            <h3>{project.title}</h3>
+                            {layout === 'grid' && (
+                                <>
+                                    <p>{project.description}</p>
+                                    <ul aria-label="Technologies">
+                                        {project.tech.map(tech => (
+                                            <li key={tech.name} style={{ '--tech': tech.color }}>
+                                                {tech.icon} {tech.name}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </>
+                            )}
+                        </div>
+                        <ProjectLinks project={project} />
+                    </article>
+                ))}
             </div>
+
+            <dialog ref={dialog} className="project-preview" aria-label="Project screenshots"
+                onClose={() => setPreview(null)}
+                onClick={event => {
+                    if (event.target === dialog.current) dialog.current.close();
+                }}
+                onKeyDown={event => {
+                    if (event.key === 'ArrowLeft') step(-1);
+                    if (event.key === 'ArrowRight') step(1);
+                }}>
+                <header>
+                    <strong aria-live="polite">{current?.title}</strong>
+                    <button type="button" aria-label="Close preview" onClick={() => dialog.current.close()}>
+                        <FiX />
+                    </button>
+                </header>
+                {current && (
+                    <>
+                        <img src={current.image} alt={current.alt} />
+                        <footer>
+                            <div className="project-pager">
+                                <button type="button" aria-label="Previous project" onClick={() => step(-1)}>
+                                    <FiArrowLeft />
+                                </button>
+                                {number(preview + 1)} / {number(projectData.length)}
+                                <button type="button" aria-label="Next project" onClick={() => step(1)}>
+                                    <FiArrowRight />
+                                </button>
+                            </div>
+                            <ProjectLinks project={current} />
+                        </footer>
+                    </>
+                )}
+            </dialog>
         </section>
     );
-};
-
-export default Project;
+}

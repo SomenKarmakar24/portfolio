@@ -4,7 +4,9 @@ import handSource from '../assets/img/boot-hands.jpg?inline';
 const APPROACH = 1.85;
 const CONTACT = 4;
 const GLITCH = CONTACT + 0.26;
-const END = GLITCH + 0.46;
+const ASSEMBLE = GLITCH + 0.46;
+const END = ASSEMBLE + 1.95;
+const OVERLAP = 0.2 / (END - ASSEMBLE);
 const green = '#00ff41';
 const alphabet = '01@#8X%S7K+<>/{}';
 const progress = (time, start, end) => Math.max(0, Math.min(1, (time - start) / (end - start)));
@@ -174,6 +176,133 @@ function tear(ctx, time) {
     }
 }
 
+// Short lines stay readable as the streams resolve, even on a phone.
+const sourceLines = [
+    'root.render(<Portfolio />);',
+    'import React from "react";',
+    'import { createRoot }',
+    '  from "react-dom/client";',
+    'const name = "Somen Karmakar";',
+    'const skills = ["React", "AI"];',
+    'const theme = {',
+    '  color: "#00ff41",',
+    '  background: "#010603",',
+    '  fontFamily: "monospace"',
+    '};',
+    'function Hero({ name }) {',
+    '  return <header>',
+    '    <h1>{name}</h1>',
+    '    <p>Full-Stack Developer</p>',
+    '  </header>;',
+    '}',
+    'function Portfolio() {',
+    '  return <main style={theme}>',
+    '    <Navbar />',
+    '    <Hero name={name} />',
+    '    <GitContribution />',
+    '    <About />',
+    '    <Education />',
+    '    <Skills items={skills} />',
+    '    <Project />',
+    '    <Certificate />',
+    '    <Contact />',
+    '    <Footer />',
+    '  </main>;',
+    '}',
+    'const el = document',
+    '  .getElementById("root");',
+    'const root = createRoot(el);',
+];
+
+function createCodeAssembly(width, height, ratio) {
+    const cell = Math.ceil(Math.max(9 * ratio, Math.sqrt(width * height / 14500)));
+    const line = Math.round(cell * 1.85);
+    const columns = Math.ceil(width / cell);
+    const rows = Math.ceil(height / line);
+    const center = Math.floor(rows * 0.47);
+    const block = columns < 56 ? Math.max(columns, 36) : 36;
+    const origin = Math.floor((columns - sourceLines[0].length) / 2);
+    const symbols = '{}[]<>/01=;()&$#';
+    const chars = [...new Set(symbols + sourceLines.join(''))].join('');
+    // Cache both normal and illuminated characters at the canvas resolution.
+    const atlas = surface(cell * chars.length, line * 2);
+    const blank = chars.indexOf(' ');
+    atlas.font = 'bold ' + Math.floor(cell * 1.55) + 'px monospace';
+    atlas.textBaseline = 'middle';
+    atlas.textAlign = 'center';
+    for (let i = 0; i < chars.length; i++) {
+        atlas.fillStyle = green;
+        atlas.fillText(chars[i], (i + 0.5) * cell, line * 0.52, cell);
+        atlas.fillStyle = '#ceffdf';
+        atlas.fillText(chars[i], (i + 0.5) * cell, line * 1.52, cell);
+    }
+
+    const streams = Array.from({ length: columns }, () => ({
+        phase: Math.random(),
+        speed: 1.2 + Math.random() * 1.5,
+        delay: Math.random() * 0.08,
+    }));
+    const glyphs = [];
+    for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < columns; col++) {
+            // Stagger neighboring blocks, keeping root.render at the point of contact.
+            const section = Math.floor((col - origin) / block);
+            const code = sourceLines.at((row - center + section * 11) % sourceLines.length);
+            const position = col - origin - section * block;
+            const dx = (col + 0.5) / columns - 0.5;
+            const dy = (row - center) / rows;
+            const distance = Math.min(1, Math.hypot(dx, dy) / 0.73);
+            const stream = streams[col];
+            const seed = Math.random();
+            const focus = row === center && section === 0 && position < code.length;
+            glyphs.push({
+                x: col * cell, y: row * line, stream, seed, focus,
+                char: chars.indexOf(code[position] ?? ' '),
+                slide: width * (dx * 0.38 + 0.12 * Math.sin(dy * 8)),
+                lift: height * (dy * 0.55 + (stream.phase - 0.5) * 0.72),
+                settle: focus ? 0.08 + position * 0.004
+                    : 0.12 + distance * 0.28 + stream.delay + seed * 0.06,
+                reveal: 0.36 + distance * 0.44 + stream.delay + seed * 0.06,
+            });
+        }
+    }
+
+    return (ctx, t) => {
+        // Open the live page in a wave from the fingertip contact point.
+        const fadeIn = smooth(progress(t, -OVERLAP, 0));
+        ctx.fillStyle = '#010603';
+        if (t < 0.36) {
+            ctx.globalAlpha = fadeIn;
+            ctx.fillRect(0, 0, width, height);
+        } else {
+            for (const g of glyphs) {
+                if (t < g.reveal) ctx.fillRect(g.x, g.y, cell, line);
+            }
+        }
+        for (const stream of streams) {
+            stream.head = ((stream.phase + t * stream.speed + 1) % 1) * (height + line * 9);
+        }
+        for (const g of glyphs) {
+            const left = g.reveal - t;
+            if (left <= -0.06) continue;
+            const drift = smooth(progress(g.settle - t, 0, g.settle + OVERLAP));
+            const trail = (g.stream.head - g.y) / line;
+            const pulse = trail >= 0 ? Math.max(0, 1 - trail / 9) : 0;
+            const edge = 1 - smooth(progress(Math.abs(left), 0, 0.08));
+            const scrambling = t < g.settle;
+            const char = scrambling ? Math.floor(g.seed * 100 + (t + OVERLAP) * 24) % symbols.length : g.char;
+            if (char === blank) continue;
+            const highlight = g.focus && !scrambling;
+            const bright = edge > 0.7 || pulse > 0.9 || highlight;
+            const light = highlight ? 1 : (scrambling ? 0.08 : 0.32) + g.seed * 0.25 + pulse * 0.75 + edge * 0.6;
+            ctx.globalAlpha = fadeIn * Math.min(1, light) * progress(left, -0.06, 0);
+            ctx.drawImage(atlas.canvas, char * cell, bright ? line : 0, cell, line,
+                Math.round(g.x - g.slide * drift), Math.round(g.y - g.lift * drift), cell, line);
+        }
+        ctx.globalAlpha = 1;
+    };
+}
+
 export function startBoot(canvas, status, finish) {
     const ctx = canvas.getContext('2d');
     if (!ctx) {
@@ -188,6 +317,7 @@ export function startBoot(canvas, status, finish) {
     const screen = canvas.parentElement;
     const start = performance.now();
     let frame;
+    let drawAssembly;
     const render = now => {
         const time = Math.max(0, (now - start) / 1000);
         if (time >= END || (time >= APPROACH && !hands)) {
@@ -197,19 +327,27 @@ export function startBoot(canvas, status, finish) {
         const width = canvas.clientWidth;
         const height = canvas.clientHeight;
         const ratio = Math.min(devicePixelRatio, 2, 2400 / Math.max(width, height));
-        if (canvas.width !== Math.round(width * ratio)) canvas.width = Math.round(width * ratio);
-        if (canvas.height !== Math.round(height * ratio)) canvas.height = Math.round(height * ratio);
+        if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+            canvas.width = Math.round(width * ratio);
+            canvas.height = Math.round(height * ratio);
+            drawAssembly = null;
+        }
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.save();
-        ctx.setTransform(ratio, 0, 0, ratio, canvas.width / 2, canvas.height * 0.47);
-        if (time < 2.4) drawSkull(ctx, time, Math.min(height * 0.68, width * 1.18));
-        if (time > APPROACH - 0.16 && hands) drawConnection(ctx, hands, time, width, height);
-        ctx.restore();
-        const label = time < APPROACH ? 'INITIALIZING' : time < CONTACT ? 'CONNECTING' : 'CONNECTED';
-        if (status.textContent !== label) status.textContent = label;
-        if (time >= GLITCH) {
-            tear(ctx, time);
-            screen.style.opacity = 1 - smooth(progress(time, GLITCH + 0.09, END));
+        if (time < ASSEMBLE) {
+            ctx.save();
+            ctx.setTransform(ratio, 0, 0, ratio, canvas.width / 2, canvas.height * 0.47);
+            if (time < 2.4) drawSkull(ctx, time, Math.min(height * 0.68, width * 1.18));
+            if (time > APPROACH - 0.16 && hands) drawConnection(ctx, hands, time, width, height);
+            ctx.restore();
+            const label = time < APPROACH ? 'INITIALIZING' : time < CONTACT ? 'CONNECTING' : 'CONNECTED';
+            if (status.textContent !== label) status.textContent = label;
+            if (time >= GLITCH) tear(ctx, time);
+        }
+        const assemblyTime = (time - ASSEMBLE) / (END - ASSEMBLE);
+        if (assemblyTime >= -OVERLAP) {
+            if (assemblyTime >= 0) screen.classList.add('is-assembling');
+            drawAssembly ??= createCodeAssembly(canvas.width, canvas.height, ratio);
+            drawAssembly(ctx, assemblyTime);
         }
         frame = requestAnimationFrame(render);
     };
