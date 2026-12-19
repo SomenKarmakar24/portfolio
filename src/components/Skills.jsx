@@ -1,28 +1,32 @@
 ﻿import { useRef, useState } from 'react';
 import { FiArrowUpRight, FiChevronDown, FiFileText, FiFolder, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
-import { SiReact, SiHtml5, SiJavascript, SiPython, SiOpenai, SiPostgresql, SiGithub } from 'react-icons/si';
+import { SiReact, SiHtml5, SiJavascript, SiPython, SiOpenai, SiPostgresql, SiGithub, SiC, SiCplusplus } from 'react-icons/si';
 import { VscVscode, VscCommentDiscussion } from 'react-icons/vsc';
 import '../assets/css/Skills.css';
 
 const skillCategories = [
     { label: 'Frontend', skills: [
-        { icon: <SiReact />, name: 'React.js', level: 85 },
-        { icon: <SiHtml5 />, name: 'HTML & CSS', level: 90 },
-        { icon: <SiJavascript />, name: 'JavaScript', level: 80 },
+        { icon: <SiReact color="#61dafb" />, name: 'React.js', level: 85 },
+        { icon: <SiHtml5 color="#ff6534" />, name: 'HTML & CSS', level: 90 },
+        { icon: <SiJavascript color="#f7df1e" />, name: 'JavaScript', level: 80 },
     ] },
     { label: 'Backend', skills: [
-        { icon: <SiPython />, name: 'Python', level: 80 },
-        { icon: <SiOpenai />, name: 'OpenAI Agent SDK', level: 50 },
-        { icon: <SiPostgresql />, name: 'PostgreSQL', level: 70 },
+        { icon: <SiPython color="#ffd343" />, name: 'Python', level: 80, alsoIn: ['Languages'] },
+        { icon: <SiOpenai color="#27d6ad" />, name: 'OpenAI Agent SDK', level: 50 },
+        { icon: <SiPostgresql color="#74a9d6" />, name: 'PostgreSQL', level: 70 },
     ] },
     { label: 'Tools', skills: [
-        { icon: <SiGithub />, name: 'Git & GitHub', level: 85 },
-        { icon: <VscVscode />, name: 'VS Code', level: 90 },
-        { icon: <VscCommentDiscussion />, name: 'AI Chat Tools', level: 95 },
+        { icon: <SiGithub color="#f0f6fc" />, name: 'Git & GitHub', level: 85 },
+        { icon: <VscVscode color="#23a9f2" />, name: 'VS Code', level: 90 },
+        { icon: <VscCommentDiscussion color="#c69aff" />, name: 'AI Chat Tools', level: 95 },
+    ] },
+    { label: 'Languages', skills: [
+        { icon: <SiC color="#a8b9cc" />, name: 'C', level: 90 },
+        { icon: <SiCplusplus color="#579cff" />, name: 'C++', level: 90 },
     ] },
 ];
 const allSkills = skillCategories.flatMap(({ label, skills }) =>
-    skills.map(skill => ({ ...skill, category: label }))
+    skills.map(skill => ({ ...skill, categories: [label, ...(skill.alsoIn ?? [])] }))
 );
 const folders = ['All skills', ...skillCategories.map(group => group.label)];
 
@@ -32,7 +36,7 @@ export default function Skills() {
     const [expanded, setExpanded] = useState(false);
     const dialog = useRef(null);
     const showAll = folder === folders[0];
-    const visible = showAll ? allSkills : allSkills.filter(skill => skill.category === folder);
+    const visible = showAll ? allSkills : allSkills.filter(skill => skill.categories.includes(folder));
     const path = showAll ? './skills' : './skills/' + folder.toLowerCase();
 
     const explorer = (
@@ -65,13 +69,13 @@ export default function Skills() {
                         </button>
                     ))}
                 </div>
-                <div className="mx-grid" data-all={showAll}>
-                    {visible.map(({ name, icon, category, level }) => (
+                <div className="mx-grid">
+                    {visible.map(({ name, icon, categories, level }) => (
                         <button key={name} aria-pressed={selected === name}
-                            aria-label={name + ', ' + category + ', show proficiency'}
+                            aria-label={name + ', ' + categories.join(', ') + ', show proficiency'}
                             onClick={() => setSelected(selected === name ? null : name)}>
                             {icon}
-                            <span>{name}<small>{selected === name ? level + '% proficiency' : category}</small></span>
+                            <span>{name}<small>{selected === name ? level + '% proficiency' : showAll ? categories.join(' / ') : folder}</small></span>
                             <FiArrowUpRight className="mx-arrow" />
                         </button>
                     ))}

@@ -2,6 +2,14 @@
     font-family: var(--font);
 }
 
+.e-section .p-title h2 {
+    font-size: clamp(1.75rem, 1.5rem + 1vw, 2.5rem);
+}
+
+.e-section .a-clearance {
+    font-size: clamp(0.875rem, 0.8rem + 0.25vw, 1rem);
+}
+
 .e-container {
     width: 100%;
     border: 1px solid var(--matrix--neon-dim);
@@ -18,6 +26,8 @@
 
 .e-card {
     display: flex;
+    font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+    line-height: 1.5;
     gap: 20px;
     border: 1px solid var(--matrix--neon-dim);
     padding: 25px;
@@ -32,7 +42,7 @@
 
 .e-card-index {
     color: var(--matrix-neon);
-    font-size: 0.75rem;
+    font-size: 0.95em;
     font-weight: bold;
     min-width: 70px;
     padding-top: 4px;
@@ -41,32 +51,37 @@
 
 .e-card-body {
     flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .e-degree {
     color: #fff;
-    font-size: 1rem;
+    font-size: 1.5em;
+    font-weight: bold;
+    line-height: 1.25;
     margin: 0 0 6px 0;
 }
 
 .e-field {
     color: var(--matrix-neon);
-    font-size: 0.85rem;
+    font-size: 1.25em;
+    font-weight: bold;
+    line-height: 1.35;
     margin: 0 0 6px 0;
 }
 
 .e-institution {
-    color: #aaa;
-    font-size: 0.85rem;
-    margin: 0 0 12px 0;
+    color: #c4c4c4;
+    margin: 0 0 16px;
 }
 
 .e-meta {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 15px;
-    font-size: 0.78rem;
-    color: #888;
+    color: #aaa;
 }
 
 .e-meta span {
@@ -76,7 +91,8 @@
 }
 
 .e-grade {
-    color: var(--matrix-neon) !important;
+    color: var(--matrix-neon);
+    font-size: 1.15em;
     font-weight: bold;
 }
 
@@ -93,10 +109,12 @@
     .e-card {
         flex-direction: column;
         gap: 8px;
+        padding: clamp(16px, 4vw, 25px);
     }
 
     .e-meta {
         flex-direction: column;
+        align-items: flex-start;
         gap: 8px;
     }
 }

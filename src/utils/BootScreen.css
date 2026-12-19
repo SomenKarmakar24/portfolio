@@ -1,4 +1,5 @@
-﻿body:has(.boot-screen) {
+﻿html:has(.boot-screen) {
+    scrollbar-gutter: stable;
     overflow: hidden;
 }
 
@@ -6,7 +7,7 @@
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: black;
+    background: radial-gradient(ellipse, #021508, #000 65%);
     font: 600 clamp(11px, 1.1vw, 15px) var(--font);
     color: var(--matrix-neon);
 }
@@ -15,7 +16,14 @@
     display: block;
     width: 100%;
     height: 100%;
-    background: radial-gradient(ellipse, #021508, #000 65%);
+}
+
+.boot-screen.is-assembling {
+    background: transparent;
+}
+
+.boot-screen.is-assembling .boot-command {
+    display: none;
 }
 
 .boot-command {
