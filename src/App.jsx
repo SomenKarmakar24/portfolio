@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import './App.css'
 import { Route, BrowserRouter, Routes } from 'react-router-dom'
 import { Navbar, Footer } from './components/Components_Import'
@@ -8,11 +8,12 @@ import BootScreen from './utils/BootScreen'
 
 function App() {
     const [booting, setBooting] = useState(true);
+    const finishBoot = useCallback(() => setBooting(false), []);
 
     return (
         <BrowserRouter>
-            {booting && <BootScreen onComplete={() => setBooting(false)} />}
-            <div style={{ visibility: booting ? 'hidden' : 'visible' }}>
+            {booting && <BootScreen onComplete={finishBoot} />}
+            <div inert={booting}>
                 <Navbar />
                 <Interactive_Background>
                     <main className='container'>
